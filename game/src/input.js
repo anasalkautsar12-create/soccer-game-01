@@ -1,5 +1,6 @@
 // Senja Cup — keyboard and mouse input.
-// One job: turn raw DOM events into a tidy per-frame input state.
+// One job: turn raw DOM events into a tidy per-frame input state that the
+// match logic can ask about without knowing about the DOM.
 import { KEYS } from './config.js';
 
 const ACTION_KEYS = Object.keys(KEYS);

@@ -1,6 +1,7 @@
 // Senja Cup — synthesized sound effects.
 // One job: every sound is built with WebAudio oscillators and noise, so the
-// game ships no audio files at all. Sounds start only after a user gesture.
+// game ships no audio files at all. Sounds only start after a user gesture,
+// which is also what browsers require.
 export function createAudio() {
   let context = null;
   let muted = false;

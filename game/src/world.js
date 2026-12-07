@@ -1,5 +1,6 @@
 // Senja Cup — the match itself: players, ball, physics, AI, goals, clock.
-// One job: everything about how the game plays. Rendering lives in render.js.
+// One job: everything about how the game plays. Rendering lives in render.js
+// and never the other way round.
 import { BALL, FORMATION, MATCH_SECONDS, PITCH, PLAYER, TEAMS, TEAM_SIZE } from './config.js';
 import { makeRandom, range } from './random.js';
 
@@ -82,7 +83,6 @@ export function resetPositions(world, kickoffTeam) {
   const cx = PITCH.width / 2;
   const cy = PITCH.height / 2;
   world.ball = { x: cx, y: cy, vx: 0, vy: 0, z: 0, vz: 0, owner: null, lastTouch: kickoffTeam };
-  // The kickoff team's forward starts on the ball.
   // The kickoff team's forward starts on the ball, with a short shield so
   // the nearest opponent cannot steal it before the whistle settles.
   const taker = world.players.find((p) => p.team === kickoffTeam && p.role === 'fw');
@@ -120,7 +120,6 @@ function nearestTeammate(world, player, dirX, dirY) {
 }
 
 function passBall(world, player, target) {
-  const lead = 26;
   const tx = target.x + target.vx * 0.25 + (target.x - player.x) * 0.05;
   const ty = target.y + target.vy * 0.25 + (target.y - player.y) * 0.05;
   const dx = tx - world.ball.x;
@@ -508,12 +507,7 @@ export function updateWorld(world, input, dt) {
     world.controlledIndex = world.players.indexOf(world.pendingReceiver);
     world.pendingReceiver = null;
   }
-  // If the controlled player lost the ball, control the nearest home player.
-  if (!world.ball.owner || world.ball.owner.team !== 'home') {
-    if (me !== controlledPlayer(world)) {
-      // keep current control; only switch on a loose ball near a teammate
-    }
-  }
+  // Control switches to the nearest home outfield player near a loose ball.
   if (!world.ball.owner) {
     const near = world.players
       .filter((p) => p.team === 'home' && p.role !== 'gk')

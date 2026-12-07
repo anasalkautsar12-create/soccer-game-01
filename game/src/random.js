@@ -1,5 +1,6 @@
 // Senja Cup — seeded random numbers (mulberry32).
-// One job: deterministic randomness so screenshot scenes and replays match.
+// One job: deterministic randomness, so screenshot scenes and replays match
+// exactly when the same seed is used.
 export function makeRandom(seed) {
   let a = seed >>> 0;
   return function random() {

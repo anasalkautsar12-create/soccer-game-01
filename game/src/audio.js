@@ -1,94 +1,102 @@
-// Senja Cup — synthesized sound effects.
-// One job: every sound is built with WebAudio oscillators and noise, so the
-// game ships no audio files at all. Sounds only start after a user gesture,
-// which is also what browsers require.
-export function createAudio() {
-  let context = null;
+// Senja Cup — every sound is synthesized with WebAudio, so the game ships
+// no audio files and makes no network request. Sound starts only after the
+// player presses a key or clicks, which is what browsers require.
+export function makeAudio() {
+  let ctx = null;
   let muted = false;
   let cheerNodes = [];
 
   function ensure() {
-    if (!context) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return null;
-      context = new AudioContext();
+    if (ctx) return ctx;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+    } catch {
+      ctx = null;
     }
-    if (context.state === 'suspended') void context.resume();
-    return context;
+    return ctx;
   }
 
-  function tone({ freq, freqEnd, duration, type = 'sine', gain = 0.2, when = 0 }) {
-    const ctx = ensure();
-    if (!ctx || muted) return;
-    const t0 = ctx.currentTime + when;
-    const osc = ctx.createOscillator();
-    const amp = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), t0 + duration);
-    amp.gain.setValueAtTime(gain, t0);
-    amp.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
-    osc.connect(amp).connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + duration + 0.02);
+  function tone(freq, seconds, kind, gainValue, slideTo) {
+    if (muted) return;
+    const ac = ensure();
+    if (!ac) return;
+    try {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = kind;
+      osc.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + seconds);
+      gain.gain.setValueAtTime(gainValue, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + seconds);
+      osc.connect(gain).connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + seconds + 0.02);
+    } catch {
+      // Headless browsers may refuse audio; the game plays on silently.
+    }
   }
 
-  function noise({ duration, gain = 0.25, when = 0, lowpass = 1200 }) {
-    const ctx = ensure();
-    if (!ctx || muted) return;
-    const t0 = ctx.currentTime + when;
-    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = lowpass;
-    const amp = ctx.createGain();
-    amp.gain.setValueAtTime(gain, t0);
-    amp.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
-    source.connect(filter).connect(amp).connect(ctx.destination);
-    source.start(t0);
-    cheerNodes.push(source);
+  function noise(seconds, gainValue, filterFreq) {
+    if (muted) return;
+    const ac = ensure();
+    if (!ac) return;
+    try {
+      const length = Math.floor(ac.sampleRate * seconds);
+      const buffer = ac.createBuffer(1, length, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+      const source = ac.createBufferSource();
+      source.buffer = buffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = filterFreq;
+      const gain = ac.createGain();
+      gain.gain.value = gainValue;
+      source.connect(filter).connect(gain).connect(ac.destination);
+      source.start();
+    } catch {
+      // Silent is fine.
+    }
   }
 
   return {
     unlock() {
-      ensure();
+      const ac = ensure();
+      if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
     },
     toggleMute() {
       muted = !muted;
+      if (muted) {
+        for (const n of cheerNodes) {
+          try { n.stop(); } catch { /* already stopped */ }
+        }
+        cheerNodes = [];
+      }
       return muted;
     },
     isMuted() {
       return muted;
     },
-    kick(power = 0.5) {
-      tone({ freq: 160 + power * 60, freqEnd: 55, duration: 0.12, type: 'triangle', gain: 0.3 });
-      noise({ duration: 0.06, gain: 0.1, lowpass: 900 });
+    kick(power) {
+      noise(0.09, 0.25 + power * 0.3, 300 + power * 500);
+      tone(150 - power * 60, 0.1, 'sine', 0.35, 60);
     },
     pass() {
-      tone({ freq: 320, freqEnd: 210, duration: 0.08, type: 'sine', gain: 0.16 });
+      tone(420, 0.07, 'triangle', 0.16, 300);
     },
-    bounce() {
-      tone({ freq: 120, freqEnd: 70, duration: 0.07, type: 'sine', gain: 0.1 });
-    },
-    whistle(times = 1) {
-      for (let i = 0; i < times; i += 1) {
-        tone({ freq: 2350, duration: 0.28, type: 'square', gain: 0.07, when: i * 0.38 });
-        tone({ freq: 2480, duration: 0.28, type: 'square', gain: 0.05, when: i * 0.38 });
-      }
-    },
-    goalCheer() {
-      noise({ duration: 1.6, gain: 0.3, lowpass: 1600 });
-      tone({ freq: 523, duration: 0.16, type: 'triangle', gain: 0.14, when: 0.05 });
-      tone({ freq: 659, duration: 0.16, type: 'triangle', gain: 0.14, when: 0.2 });
-      tone({ freq: 784, duration: 0.3, type: 'triangle', gain: 0.16, when: 0.35 });
+    whistle(long) {
+      tone(2350, long ? 0.7 : 0.22, 'square', 0.1);
+      if (long) setTimeout(() => tone(2350, 0.5, 'square', 0.1), 750);
     },
     click() {
-      tone({ freq: 660, duration: 0.05, type: 'sine', gain: 0.12 });
+      tone(660, 0.06, 'triangle', 0.14, 520);
+    },
+    cheer() {
+      noise(1.6, 0.5, 900);
+      tone(520, 0.5, 'sine', 0.08, 780);
+      tone(660, 0.5, 'sine', 0.06, 990);
     },
   };
 }

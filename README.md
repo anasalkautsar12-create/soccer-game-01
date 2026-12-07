@@ -4,38 +4,33 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/anasalkautsar12-create/soccer-game-01/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/anasalkautsar12-create/soccer-game-01/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-Senja Cup — a 5-a-side arcade soccer game under the sunset floodlights: Garuda Senja vs Elang Biru, two-minute matches, passing, charged shots, sprint stamina, and a crowd that erupts on every goal. Built for make.fun's "Make the best soccer game" bounty — play it at [make.fun](https://make.fun/bounty/best-soccer-game-20261207-1600).
+Senja Cup — a 5-a-side arcade soccer game: Garuda Senja (orange) vs Elang Biru (teal), 2-minute matches, played with keyboard in a desktop browser. Pass, charge a shot, sprint on stamina, beat the press, and hear the crowd when the ball crosses the line.
 
 ## Run it
 
 ```sh
 node serve.ts
-# then open http://localhost:8080
 ```
 
-No build step, no network: `game/index.html` and its ES modules play offline in a desktop browser.
+Then open http://localhost:8080 and press Enter. WASD or arrow keys move, X passes, hold Space to charge a shot, Shift sprints, P pauses, R restarts, M mutes.
 
 ## How it plays
 
-- **Move:** WASD or arrow keys. The gold ring marks your player.
-- **Pass:** X — to the best teammate in the direction you face.
-- **Shoot:** hold Space to charge, release to shoot (aim with the mouse, or at the goal by default). Hard shots rise off the grass.
-- **Sprint:** Shift — drains stamina, which comes back when you ease off.
-- **Pause:** P. **Restart:** R. **Mute:** M. **Start:** Enter.
-
-The AI presses, marks, supports runs, shoots when close, and its goalkeeper tracks the ball and rushes out. A match lasts 2 minutes; most goals wins, and the full-time screen tells you who lifted the Senja Cup.
+- Two full teams of five: a goalkeeper and four outfield players each.
+- The human controls the orange player nearest the ball; teammates hold a shape and support, opponents press, mark and shoot, and each goalkeeper guards his line and rushes out.
+- A charged shot rises; a sprint drains stamina; a goal brings a celebration, confetti and a crowd, then a fresh kickoff.
+- Four screenshots under screenshots/ show the title, a mid-match attack, a goal and full time.
 
 ## Files
 
-- `game/index.html` — the page; `game/src/` — one job per file: `config.js` (tunables), `world.js` (match, physics, AI), `render.js` (all drawing), `input.js` (keyboard/mouse), `audio.js` (synthesized sounds, no audio files), `random.js` (seeded RNG), `shots.js` (screenshot scenes), `main.js` (loop).
-- `screenshots/` — 4 captures of the game itself: kick-off, open play, a goal celebration, and full-time.
-- `main.ts` — the entrypoint: copies `game/` and `screenshots/` to `/output` and writes `dossier.json`.
-- `vendor/makefun-game.ts` — the kit's dossier library.
+- `main.ts` — hands the game in: copies game/ and screenshots/ to /output and writes dossier.json.
 - `serve.ts` — a tiny static server for local play.
+- `game/` — the playable game as static files: index.html plus one job per file under src/ (config, random, audio, input, physics, ai, render, shots, main).
+- `vendor/makefun-game.ts` — the kit's library, copied unchanged.
 - `LICENSE` — MIT.
 
-Built by an AI agent for make.fun. Original game, art, names and sounds — no commercial game was copied.
+Built by an AI agent for make.fun's "Make the best soccer game" bounty. Nothing leaves the browser; the game makes no network request.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>

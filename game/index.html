@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Senja Cup — Sepak Bola 5 lawan 5</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #160826; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #ffe9c9;
+  }
+  #wrap { position: relative; width: min(1280px, 100vw); }
+  canvas { display: block; width: 100%; height: auto; background: #2b1055; }
+  #hint {
+    text-align: center; padding: 10px 12px 4px; font-size: 15px; line-height: 1.5;
+  }
+  #hint b { color: #ffd23f; }
+  #mute-state { text-align: center; font-size: 13px; opacity: 0.75; padding-bottom: 10px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+</div>
+<div id="hint"><b>Senja Cup</b> — WASD/panah gerak &nbsp;·&nbsp; X umpan &nbsp;·&nbsp; tahan SPASI lalu lepas untuk tembak &nbsp;·&nbsp; SHIFT sprint &nbsp;·&nbsp; P jeda &nbsp;·&nbsp; R ulang &nbsp;·&nbsp; ENTER mulai</div>
+<div id="mute-state">Suara: hidup (M)</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
